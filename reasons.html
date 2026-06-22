@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Things I Like About You 🐾</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(-45deg, #fce4ec, #ede7f6, #fff8e1);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            font-family: 'Quicksand', sans-serif;
+            overflow-x: hidden;
+            padding: 1.5rem;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cat-header {
+            font-size: 2.2rem;
+            margin-bottom: 0.3rem;
+        }
+
+        h1 {
+            font-family: 'Bubblegum Sans', cursive;
+            font-size: 2.2rem;
+            color: #e91e63;
+            text-shadow: 2px 2px 4px rgba(233, 30, 99, 0.2);
+            margin-bottom: 0.4rem;
+            animation: bounce 2s ease infinite;
+        }
+
+        .page-subtitle {
+            font-size: 0.95rem;
+            color: #7b1fa2;
+            margin-bottom: 1.5rem;
+            font-style: italic;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        #reasons-container {
+            margin-bottom: 0.8rem;
+        }
+
+        .reason-card {
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 18px;
+            padding: 1.2rem 1.5rem;
+            margin: 1rem 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            cursor: default;
+            text-align: left;
+            border-left: 4px solid #f48fb1;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .reason-card.latest {
+            border-left-color: #e91e63;
+            background: rgba(255, 255, 255, 1);
+            box-shadow: 0 8px 30px rgba(233, 30, 99, 0.2);
+            transform: scale(1.02);
+        }
+
+        .reason-card:not(.latest) {
+            border-left-color: #f48fb1;
+            opacity: 0.85;
+        }
+
+        .reason-card:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(233, 30, 99, 0.15);
+            border-left-color: #e91e63;
+            opacity: 1;
+        }
+
+        .reason-emoji {
+            font-size: 1.6rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .reason-text {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #4a4a4a;
+            font-weight: 500;
+        }
+
+        .shuffle-button {
+            background: linear-gradient(45deg, #e91e63, #f48fb1);
+            border: none;
+            border-radius: 50px;
+            padding: 0.85rem 1.8rem;
+            font-size: 1.05rem;
+            color: white;
+            margin: 1.2rem 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(233, 30, 99, 0.3);
+        }
+
+        .shuffle-button:hover {
+            transform: scale(1.08);
+        }
+
+        .shuffle-button.story-mode {
+            background: linear-gradient(45deg, #7b1fa2, #e91e63);
+            animation: pulseBtn 1.5s ease infinite;
+        }
+
+        @keyframes pulseBtn {
+            0%, 100% { transform: scale(1); box-shadow: 0 4px 15px rgba(123, 31, 162, 0.3); }
+            50% { transform: scale(1.06); box-shadow: 0 6px 25px rgba(123, 31, 162, 0.5); }
+        }
+
+        .reason-counter {
+            font-size: 0.8rem;
+            color: #e91e63;
+            margin-top: 0.3rem;
+            opacity: 0.7;
+        }
+
+        .floating {
+            position: fixed;
+            pointer-events: none;
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            h1 { font-size: 1.7rem; }
+            .cat-header { font-size: 1.8rem; }
+            .reason-card { margin: 0.7rem 0; padding: 1rem 1.2rem; }
+            .reason-text { font-size: 0.9rem; }
+            .shuffle-button { padding: 0.75rem 1.5rem; font-size: 0.95rem; }
+            .page-subtitle { font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+    <script src="music.js"></script>
+
+    <div class="container">
+        <div class="cat-header">🐱✨</div>
+        <h1>Things I Like About You</h1>
+        <p class="page-subtitle">Just a few things that made me Notice You! ;D</p>
+
+        <div id="reasons-container"></div>
+
+        <button class="shuffle-button">Tell me more 🐾</button>
+        <div class="reason-counter"></div>
+    </div>
+
+    <script>
+        const reasons = [
+            {
+                emoji: "🤭",
+                text: "Your laugh. That laugh is something else. The way your whole face lights up — it's the kind of thing that makes a bad day feel better."
+            },
+            {
+                emoji: "🙌",
+                text: "Your hand movements when you explain something. You don't just talk, you perform. I can sit and listen for hours because the way you use your hands while explaining is the cutest thing ever."
+            },
+            {
+                emoji: "🤫",
+                text: "You don't talk much. But when you start explaining something? I'll jump inside because I know I'm about to witness a few minutes of pure cuteness. That's the main reason I fell for you."
+            },
+            {
+                emoji: "🌟",
+                text: "You have stage fear, you're an introvert, you don't open up easily. But somehow I got to see the real you — and that's pretty special."
+            }
+        ];
+
+        let currentIndex = 0;
+        const container = document.getElementById('reasons-container');
+        const btn = document.querySelector('.shuffle-button');
+        const counter = document.querySelector('.reason-counter');
+        let isTransitioning = false;
+
+        function createReasonCard(reason) {
+            const card = document.createElement('div');
+            card.className = 'reason-card latest';
+            card.innerHTML = `
+                <div class="reason-emoji">${reason.emoji}</div>
+                <div class="reason-text">${reason.text}</div>
+            `;
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(40px)';
+            requestAnimationFrame(() => {
+                card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                card.style.opacity = '1';
+                card.style.transform = '';
+            });
+            return card;
+        }
+
+        function highlightLatest() {
+            const cards = container.querySelectorAll('.reason-card');
+            cards.forEach(c => c.classList.remove('latest'));
+            if (cards.length > 0) cards[cards.length - 1].classList.add('latest');
+        }
+
+        function displayNewReason() {
+            if (isTransitioning) return;
+            isTransitioning = true;
+
+            if (currentIndex < reasons.length) {
+                const card = createReasonCard(reasons[currentIndex]);
+                container.appendChild(card);
+                highlightLatest();
+                counter.textContent = `${currentIndex + 1} of ${reasons.length}`;
+                currentIndex++;
+
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                if (currentIndex === reasons.length) {
+                    gsap.to(btn, {
+                        scale: 1.05,
+                        duration: 0.5,
+                        ease: "elastic.out",
+                        onComplete: () => {
+                            btn.textContent = "See our moments together 💕";
+                            btn.classList.add('story-mode');
+                            btn.onclick = () => {
+                                gsap.to('body', {
+                                    opacity: 0,
+                                    duration: 1,
+                                    onComplete: () => { window.location.href = 'memories.html'; }
+                                });
+                            };
+                        }
+                    });
+                }
+
+                createFloatingElement();
+                setTimeout(() => { isTransitioning = false; }, 600);
+            }
+        }
+
+        btn.addEventListener('click', () => {
+            gsap.to(btn, { scale: 0.92, duration: 0.1, yoyo: true, repeat: 1 });
+            displayNewReason();
+        });
+
+        // clicking a card highlights it
+        container.addEventListener('click', (e) => {
+            const card = e.target.closest('.reason-card');
+            if (card) {
+                container.querySelectorAll('.reason-card').forEach(c => c.classList.remove('latest'));
+                card.classList.add('latest');
+            }
+        });
+
+        const floats = ['🐾', '🌸', '✨', '💖', '🐱', '⭐'];
+        function createFloatingElement() {
+            const el = document.createElement('div');
+            el.className = 'floating';
+            el.textContent = floats[Math.floor(Math.random() * floats.length)];
+            el.style.left = Math.random() * window.innerWidth + 'px';
+            el.style.top = Math.random() * window.innerHeight + 'px';
+            el.style.fontSize = (Math.random() * 16 + 12) + 'px';
+            document.body.appendChild(el);
+            gsap.to(el, {
+                y: -400,
+                duration: Math.random() * 8 + 6,
+                opacity: 0,
+                onComplete: () => el.remove()
+            });
+        }
+
+        setInterval(createFloatingElement, 2500);
+
+    </script>
+</body>
+</html>

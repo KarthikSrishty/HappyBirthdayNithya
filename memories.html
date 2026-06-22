@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Moments</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #fce4ec 0%, #ede7f6 25%, #fff8e1 50%, #ede7f6 75%, #fce4ec 100%);
+            background-size: 400% 400%;
+            animation: gradientFlow 15s ease infinite;
+            font-family: 'Quicksand', sans-serif;
+            overflow-x: hidden;
+            color: #4a4a4a;
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .floating-cats { position: fixed; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+        .float-cat {
+            position: absolute; font-size: 1.3rem;
+            animation: floatUp var(--dur, 8s) ease-in-out infinite;
+            animation-delay: var(--delay, 0s);
+        }
+        @keyframes floatUp {
+            0% { transform: translate(0, 100vh) rotate(0deg); opacity: 0.5; }
+            100% { transform: translate(var(--tx, 0), -100vh) rotate(360deg); opacity: 0; }
+        }
+
+        .sparkle-layer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .sparkle-layer::before, .sparkle-layer::after {
+            content: ''; position: absolute; width: 100%; height: 100%;
+            background-image: radial-gradient(circle, rgba(233,30,99,0.12) 1px, transparent 1px);
+            background-size: 60px 60px; animation: sparkleMove 10s linear infinite; opacity: 0.4;
+        }
+        .sparkle-layer::after { animation-delay: -5s; transform: rotate(30deg); }
+        @keyframes sparkleMove { 0% { transform: translateY(0); } 100% { transform: translateY(-60px); } }
+
+        .welcome { text-align: center; padding: 2.5rem 1.5rem 1.5rem; position: relative; z-index: 3; }
+        .welcome h1 {
+            font-family: 'Dancing Script', cursive; font-size: 2.8rem; color: #e91e63;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.08); animation: fadeInScale 1.5s ease;
+        }
+        .welcome p {
+            font-size: 1rem; max-width: 500px; margin: 0.8rem auto; line-height: 1.5;
+            animation: fadeIn 1.5s ease 0.5s both; font-weight: 500;
+        }
+
+        .section-label {
+            font-family: 'Dancing Script', cursive; font-size: 1.8rem; color: #7b1fa2;
+            text-align: center; margin: 2rem 0 1rem; position: relative; z-index: 3;
+        }
+
+        .memory-container {
+            max-width: 800px; margin: 0 auto; padding: 0 1.5rem 1.5rem;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.2rem; z-index: 3; position: relative;
+        }
+
+        .memory-card {
+            background: rgba(255,255,255,0.92); border-radius: 18px; padding: 1.2rem;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.07);
+            transition: all 0.4s cubic-bezier(0.4,0,0.2,1); overflow: hidden; position: relative;
+        }
+        .memory-card:hover { transform: translateY(-6px) scale(1.02); box-shadow: 0 10px 28px rgba(233,30,99,0.15); }
+
+        .memory-img {
+            width: 100%; height: 300px; object-fit: cover; border-radius: 14px;
+            margin-bottom: 0.8rem; transition: transform 0.4s ease; cursor: pointer;
+        }
+        .memory-card:hover .memory-img { transform: scale(1.02); }
+
+        .memory-title { font-family: 'Dancing Script', cursive; color: #e91e63; font-size: 1.2rem; margin-bottom: 0.3rem; }
+        .memory-caption { font-size: 0.9rem; line-height: 1.5; color: #555; font-weight: 500; }
+        .tap-hint { font-size: 0.72rem; color: #e91e63; opacity: 0.5; margin-top: 0.4rem; }
+
+        /* Fullscreen photo overlay */
+        .fullscreen-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.92); z-index: 9999;
+            justify-content: center; align-items: center; cursor: pointer; padding: 1rem;
+        }
+        .fullscreen-overlay.show { display: flex; }
+        .fullscreen-overlay img { max-width: 95%; max-height: 90vh; object-fit: contain; border-radius: 10px; box-shadow: 0 0 40px rgba(233,30,99,0.3); }
+        .fullscreen-close {
+            position: absolute; top: 1rem; right: 1.2rem; font-size: 1.8rem; color: white;
+            cursor: pointer; z-index: 10000; background: rgba(233,30,99,0.6); border: none;
+            border-radius: 50%; width: 42px; height: 42px; display: flex;
+            align-items: center; justify-content: center;
+        }
+
+        /* Final Message */
+        .final-message {
+            text-align: center; padding: 2.5rem 1.5rem; background: rgba(255,255,255,0.25);
+            backdrop-filter: blur(8px); margin-top: 2rem; position: relative; z-index: 3;
+        }
+        .final-message h2 {
+            font-family: 'Dancing Script', cursive; font-size: 2.2rem; color: #e91e63;
+            margin-bottom: 1.2rem; animation: heartbeat 2.5s infinite;
+        }
+        @keyframes heartbeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        .final-message p { font-size: 0.95rem; max-width: 550px; margin: 0 auto 1rem; line-height: 1.7; font-weight: 500; }
+        .final-message .highlight { color: #e91e63; font-weight: 700; }
+        .kdrama-quote { font-style: italic; color: #7b1fa2; font-size: 0.85rem; margin-top: 1rem; opacity: 0.8; }
+
+        /* Big candle button */
+        .candle-section { text-align: center; padding: 2rem 1rem; position: relative; z-index: 3; }
+        .candle-label { font-family: 'Dancing Script', cursive; font-size: 1.5rem; color: #7b1fa2; margin-bottom: 1rem; }
+
+        .goodbye-btn {
+            display: inline-block; padding: 1.2rem 2.5rem; font-size: 1.3rem;
+            font-family: 'Quicksand', sans-serif; font-weight: 700;
+            background: linear-gradient(45deg, #e91e63, #ff6f00, #e91e63);
+            background-size: 200% 200%; animation: candleGlow 2s ease infinite, candlePulse 1.5s ease infinite;
+            color: white; border: 3px solid rgba(255,255,255,0.4); border-radius: 60px; cursor: pointer;
+            text-decoration: none; transition: all 0.3s ease;
+            box-shadow: 0 6px 25px rgba(233,30,99,0.5), 0 0 60px rgba(255,111,0,0.15);
+        }
+        .goodbye-btn:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 10px 35px rgba(233,30,99,0.6), 0 0 80px rgba(255,111,0,0.25);
+        }
+        @keyframes candleGlow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        @keyframes candlePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+        .goodbye-btn.celebrated { background: linear-gradient(45deg, #4caf50, #81c784); animation: none; box-shadow: 0 6px 20px rgba(76,175,80,0.4); pointer-events: none; border-color: rgba(255,255,255,0.5); }
+
+        /* Celebration overlay */
+        .celebration-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.75); z-index: 9998;
+            justify-content: center; align-items: center; flex-direction: column;
+        }
+        .celebration-overlay.show { display: flex; }
+        .celebration-text {
+            font-family: 'Dancing Script', cursive; font-size: 3rem; color: white;
+            text-shadow: 0 0 20px rgba(233,30,99,0.8); animation: celebZoom 1s ease; z-index: 9999;
+            padding: 0 1rem; text-align: center;
+        }
+        @keyframes celebZoom { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); } }
+
+        .cat-footer { font-size: 1rem; text-align: center; padding: 1.2rem; position: relative; z-index: 3; color: #999; }
+
+        @keyframes fadeInScale { 0% { opacity: 0; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1); } }
+        @keyframes fadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.3); }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(45deg, #e91e63, #ab47bc); border-radius: 4px; }
+
+        @media (max-width: 768px) {
+            .welcome { padding: 2rem 1rem 1rem; }
+            .welcome h1 { font-size: 2rem; }
+            .welcome p { font-size: 0.9rem; }
+            .memory-container { grid-template-columns: 1fr; padding: 0 0.8rem 1rem; }
+            .memory-img { height: 350px; }
+            .final-message { padding: 2rem 1rem; }
+            .final-message h2 { font-size: 1.8rem; }
+            .final-message p { font-size: 0.88rem; }
+            .section-label { font-size: 1.4rem; margin: 1.5rem 0 0.8rem; }
+            .goodbye-btn { padding: 1rem 2rem; font-size: 1.1rem; }
+            .candle-label { font-size: 1.2rem; }
+            .celebration-text { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <script src="music.js"></script>
+
+    <div class="sparkle-layer"></div>
+    <div class="floating-cats">
+        <div class="float-cat" style="left:5%;--dur:7s;--delay:0s;--tx:20px;">🐱</div>
+        <div class="float-cat" style="left:25%;--dur:9s;--delay:1s;--tx:-25px;">🐾</div>
+        <div class="float-cat" style="left:50%;--dur:6s;--delay:2s;--tx:15px;">💖</div>
+        <div class="float-cat" style="left:75%;--dur:8s;--delay:3s;--tx:-20px;">🌸</div>
+        <div class="float-cat" style="left:90%;--dur:10s;--delay:4s;--tx:20px;">✨</div>
+    </div>
+
+    <!-- Fullscreen photo viewer -->
+    <div class="fullscreen-overlay" id="fullscreenOverlay">
+        <button class="fullscreen-close" id="fullscreenClose">✕</button>
+        <img id="fullscreenImg" src="" alt="Full view">
+    </div>
+
+    <!-- Celebration overlay -->
+    <div class="celebration-overlay" id="celebOverlay">
+        <div class="celebration-text">🎉 Happy 19th, Nithya! 🎉</div>
+    </div>
+
+    <section class="welcome">
+        <h1>Us & Our Little Moments</h1>
+        <p>Some screenshots, some calls, some laughs. Nothing fancy — just real. 🐾</p>
+    </section>
+
+    <div class="section-label">Together moments ✨</div>
+
+    <div class="memory-container">
+        <div class="memory-card">
+            <img src="photos/slefiewithme.jpeg" alt="Us together" class="memory-img" onclick="openFullscreen(this)">
+            <div class="memory-title">That One Night</div>
+            <div class="memory-caption">Look at you hiding your smile behind your hands. This pic is proof that we actually exist in the same frame. 😄</div>
+            <div class="tap-hint">tap photo to view full</div>
+        </div>
+        <div class="memory-card">
+            <img src="photos/videocallwithme.jpeg" alt="Our video call" class="memory-img" onclick="openFullscreen(this)">
+            <div class="memory-title">Late Night Call</div>
+            <div class="memory-caption">Video calls where you explain random stuff with those hand movements and I just sit there smiling like an idiot. Best calls ever. 📱</div>
+            <div class="tap-hint">tap photo to view full</div>
+        </div>
+    </div>
+
+    <div class="section-label">Her world 🌸</div>
+
+    <div class="memory-container">
+        <div class="memory-card">
+            <img src="photos/videocallwithamma.jpeg" alt="With amma" class="memory-img" onclick="openFullscreen(this)">
+            <div class="memory-title">Amma's Girl</div>
+            <div class="memory-caption">That big smile on a video call with amma. The purest version of you — happy and giggly. This is the energy I wish for you always. 💛</div>
+            <div class="tap-hint">tap photo to view full</div>
+        </div>
+        <div class="memory-card">
+            <img src="photos/Herslefie.jpeg" alt="Her selfie" class="memory-img" onclick="openFullscreen(this)">
+            <div class="memory-title">The Cutest Human</div>
+            <div class="memory-caption">This zoomed-in selfie energy is everything. Glasses on, tongue out, zero filter. The real Nithya. 🐱</div>
+            <div class="tap-hint">tap photo to view full</div>
+        </div>
+    </div>
+
+    <section class="final-message">
+        <h2>Happy Birthday, Nithya 🎂</h2>
+
+        <p>
+            I don't have big words or long speeches.
+            I just know that you showed up in my life at a time when I really needed someone.
+            And for that, <span class="highlight">I'll always be grateful.</span>
+        </p>
+
+        <p>
+            I've learnt a lot from whatever happened between us.
+            Every bit of it — the good, the confusing, the funny — I'd keep all of it.
+        </p>
+
+        <p>
+            So here's to <span class="highlight">friendship</span>.
+            The new chapter. The real one.
+            I want you to keep that big smile, enjoy this new thing we have, and know that
+            <span class="highlight">I'll always be your best friend when you need one.</span>
+        </p>
+
+        <p>
+            Now go be 19 and make it everyone's problem that you're this cute. 😏✨
+        </p>
+
+        <p class="kdrama-quote">"Some people come into our lives and leave footprints on our hearts." 💕</p>
+    </section>
+
+    <div class="candle-section">
+        <div class="candle-label">one last thing...</div>
+        <button class="goodbye-btn" onclick="celebrate()">🎂 Blow the Candles 🎂</button>
+    </div>
+
+    <div class="cat-footer">
+        🐱 made with love, just for you 🐱
+    </div>
+
+    <script>
+        // Fullscreen photo viewer
+        function openFullscreen(img) {
+            const overlay = document.getElementById('fullscreenOverlay');
+            const fullImg = document.getElementById('fullscreenImg');
+            fullImg.src = img.src;
+            overlay.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        document.getElementById('fullscreenClose').addEventListener('click', closeFullscreen);
+        document.getElementById('fullscreenOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeFullscreen();
+        });
+
+        function closeFullscreen() {
+            document.getElementById('fullscreenOverlay').classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        // Celebration
+        function celebrate() {
+            const btn = document.querySelector('.goodbye-btn');
+            btn.textContent = "🎉 Happy 19th, Nithya! 🎉";
+            btn.classList.add('celebrated');
+
+            // Play celebration jingle
+            playCelebration();
+
+            // Show celebration overlay
+            const overlay = document.getElementById('celebOverlay');
+            overlay.classList.add('show');
+
+            // Emoji burst
+            const emojis = ['🎂','🐱','🎉','💖','✨','🌸','🐾','🎀','🎊','🥳','💕'];
+            for (let i = 0; i < 60; i++) {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.style.cssText = `position:fixed;left:${Math.random()*100}vw;top:100vh;font-size:${Math.random()*22+14}px;pointer-events:none;z-index:10001;transition:all ${Math.random()*2+2}s ease-out;`;
+                    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    document.body.appendChild(el);
+                    requestAnimationFrame(() => {
+                        el.style.top = (Math.random() * -30 - 10) + 'vh';
+                        el.style.opacity = '0';
+                    });
+                    setTimeout(() => el.remove(), 5000);
+                }, i * 60);
+            }
+
+            // Hide celebration overlay after a few seconds
+            setTimeout(() => {
+                overlay.classList.remove('show');
+            }, 4000);
+        }
+
+    </script>
+</body>
+</html>
